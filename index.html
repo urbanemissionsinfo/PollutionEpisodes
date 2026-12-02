@@ -86,7 +86,6 @@ input,select{width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:
 button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:600 14px Inter,sans-serif;cursor:pointer;animation:ring 2s infinite}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(22,77,18,.5)}70%,100%{box-shadow:0 0 0 12px rgba(22,77,18,0)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#12170f}}
-.ctl input[type=range]{flex:1;min-width:160px;padding:0}
 .chart{overflow-x:auto}.chart svg{width:100%;min-width:520px;height:auto}
 .note{font-size:1rem;color:var(--mut)}
 svg text{fill:var(--ink);font-family:Inter,sans-serif}
@@ -183,6 +182,24 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
 .tile b{display:block;font:600 21px/1.2 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--g)}
 .tile span{font-size:12.5px;color:var(--mut)}
 
+/* Tab 1: inputs left, race right */
+@media (min-width:821px){.split{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}}
+.ctlp .fld{margin-bottom:0}
+.ctlp-grid{gap:6px 10px}
+.ctlp .inp input{padding-right:50px}
+.ctlp h4{margin:8px 0 4px}
+/* Age slider + full-capacity marker */
+.ctl .slw{position:relative;flex:1;min-width:160px;height:46px;margin-bottom:14px}
+.slw input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:20px;width:100%;height:20px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.slw input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.slw input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.slw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--g);border:2px solid var(--card);box-shadow:0 0 0 1px var(--g)}
+.slw input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--g);border:2px solid var(--card);box-shadow:0 0 0 1px var(--g)}
+.slw input[type=range]:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:4px}
+.mk{position:absolute;top:16px;width:2px;height:28px;margin-left:-1px;background:var(--b);border-radius:1px;pointer-events:none;z-index:2}
+.mkl{position:absolute;bottom:100%;right:-1px;padding-bottom:1px;font:600 11.5px/14px Inter,sans-serif;color:var(--b);white-space:nowrap}
+.mk.lft .mkl{right:auto;left:-1px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><div class="hin"><div class="top"><div class="ttl"><h1>A few polluted hours can shorten the clock</h1>
@@ -202,16 +219,7 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
 
 <div class="panel on" id="p-race" role="tabpanel" aria-labelledby="tab-race">
 <div class="split">
-  <section class="card racep"><h2>Same health load, who gets there first?</h2>
-    <div class="trk"><svg id="trk" viewBox="0 0 560 204" role="img" aria-label="Race track: both scenarios run to the same lifetime health load; Scenario 2 arrives first"></svg>
-    <div class="pills"><span class="clktag norm" id="cb1">Scenario 1</span><span class="clktag fast" id="cb2">Scenario 2</span></div>
-    <p class="kb" id="kb"></p></div>
-    <div id="ban" class="ban"></div>
-    <div class="slot" id="slot1"><div class="ctl" id="pb"><button id="play">❚❚ Pause</button><span id="age" style="min-width:96px;font:600 20px 'Source Serif 4',serif">Age 0.0</span><input id="sl" type="range" min="0" max="70" step="0.1" value="0"></div>
-    <div id="fl"></div>
-  </section>
-  
-<section class="card ctlp">
+  <section class="card ctlp">
   <div class="ctlp-head">
     <h2>Try your own numbers</h2>
   </div>
@@ -250,6 +258,14 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
 <button id="rerun" type="button">↻ Re-run</button>
   <p class="note">Change the numbers, then press Re-run to start the race again.</p>
 </section>
+  <section class="card racep"><h2>Same health load, who gets there first?</h2>
+    <div class="trk"><svg id="trk" viewBox="0 0 560 204" role="img" aria-label="Race track: both runners run to the same lifetime health load; the With Episode runner arrives first"></svg>
+    <div class="pills"><span class="clktag norm" id="cb1">No Episode</span><span class="clktag fast" id="cb2">With Episode</span></div>
+    <p class="kb" id="kb"></p></div>
+    <div id="ban" class="ban"></div>
+    <div class="slot" id="slot1"><div class="ctl" id="pb"><button id="play">❚❚ Pause</button><span id="age" style="min-width:96px;font:600 20px 'Source Serif 4',serif">Age 0.0</span><div class="slw"><input id="sl" type="range" min="0" max="70" step="0.1" value="0" aria-label="Age"><div class="mk" id="mk" style="display:none"><span class="mkl" id="mkl"></span></div></div></div>
+    <div id="fl"></div></div>
+  </section>
 
 </div>
 </div>
@@ -259,12 +275,12 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
 <p class="note" style="margin:0 0 12px">Each lung fills as the person ages. A full lung means the lifetime health load <b>L</b> has been used up. Press play (or drag the age slider) to watch both lungs fill, and see which one gets there first.</p>
 <div class="lungs">
 <div>
-  <h3 style="color:var(--a)">Scenario 1: no episode</h3>
+  <h3 style="color:var(--a)">No Episode</h3>
   <svg id="s1" class="lsvg" viewBox="0 -75 200 290"></svg>
   <div class="lv" id="lv1" style="color:var(--a)">Load used: 0%</div>
 </div>
 <div>
-  <h3 style="color:var(--b)">Scenario 2: <span id="en2">Diwali</span> every year</h3>
+  <h3 style="color:var(--b)">With Episode: <span id="en2">Diwali</span> every year</h3>
   <svg id="s2" class="lsvg" viewBox="0 -75 200 290"></svg>
   <div class="lv" id="lv2" style="color:var(--b)">Load used: 0%</div>
 </div>
@@ -273,17 +289,17 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
 
 <p id="lstat" class="lstat"></p>
 <div class="tiles" style="display: none !important;"">
-<div class="tile"><b id="tA">–</b><span>Annual dose, Scenario 1 (no episode)</span></div>
-<div class="tile"><b id="tB">–</b><span>Annual dose, Scenario 2 (with episode)</span></div>
+<div class="tile"><b id="tA">–</b><span>Annual dose, No Episode</span></div>
+<div class="tile"><b id="tB">–</b><span>Annual dose, With Episode</span></div>
 <div class="tile"><b id="tEh">–</b><span>Episode hours per year (hours × days)</span></div>
-<div class="tile"><b id="tSh">–</b><span>Share of Scenario 2’s annual dose from the episode</span></div>
+<div class="tile"><b id="tSh">–</b><span>Share of the With Episode annual dose from the episode</span></div>
 </div>
 <h3 class="sub">How to read the lungs</h3>
 <ul class="note" style="margin:6px 0 12px;padding-left:18px">
 <li><b>Fill level</b> is the share of the lifetime health load (L = C × T) used so far. The percentage under each lung is exact.</li>
 <li><b>Visual stretch:</b> the fill height is stretched slightly so a small gap between the two lungs is easy to see. Trust the percentages for the real numbers.</li>
-<li><b>The yearly flash</b> on the Scenario 2 lung marks an episode landing on it. The effect changes with the episode type you pick (fireworks for Diwali).</li>
-<li><b>Same benchmark, different speed:</b> both lungs are filled toward the same L. Scenario 2 simply adds more dose each year, so it reaches 100% at an earlier age.</li>
+<li><b>The yearly flash</b> on the With Episode lung marks an episode landing on it. The effect changes with the episode type you pick (fireworks for Diwali).</li>
+<li><b>Same benchmark, different speed:</b> both lungs are filled toward the same L. The With Episode case simply adds more dose each year, so it reaches 100% at an earlier age.</li>
 <li><b>Teaching model:</b> L is a reference benchmark, not a clinical threshold. Real harm also depends on peak intensity, repair and individual susceptibility.</li>
 </ul>
 </section>
@@ -305,9 +321,9 @@ input.ro{background:transparent;opacity:.65;cursor:not-allowed;border-style:dash
   <b>Lifetime health load (L):</b><br>
   L = C<sub>baseline</sub> (µg/m³) × T<sub>lifespan</sub> (years) × 8,760 (hours/year)
 </div>
-<p>In a normal year (8,760 hours), Scenario 1 accumulates <b>C<sub>baseline</sub> × 8,760</b>. In Scenario 2, an episode lasting <b>h</b> hours/day for <b>d</b> days/year (<b>E<sub>h</sub> = h × d</b> hours) replaces normal air during those hours with higher episode concentration <b>C<sub>episode</sub></b>:</p>
+<p>In a normal year (8,760 hours), the No Episode case accumulates <b>C<sub>baseline</sub> × 8,760</b>. In the With Episode case, an episode lasting <b>h</b> hours/day for <b>d</b> days/year (<b>E<sub>h</sub> = h × d</b> hours) replaces normal air during those hours with higher episode concentration <b>C<sub>episode</sub></b>:</p>
 
-<div class="eq">Annual dose<sub>Scenario 2</sub> = C<sub>baseline</sub> × (8,760 − E<sub>h</sub>) + C<sub>episode</sub> × E<sub>h</sub></div>
+<div class="eq">Annual dose<sub>With Episode</sub> = C<sub>baseline</sub> × (8,760 − E<sub>h</sub>) + C<sub>episode</sub> × E<sub>h</sub></div>
 
 <p id="why" class="note"></p>
 
@@ -375,7 +391,7 @@ function fwUpdate(){const g=$("fw");if(!g)return;const q=1-burst,A=Array.from(g.
 }
 /* ---------- Race track ---------- */
 /* ---------- Race track ---------- */
-const RC={x0:56,x1:520,lane:[36,104],lh:62,gy:[92,160],cyc:107};
+const RC={x0:64,x1:520,lane:[36,104],lh:62,gy:[92,160],cyc:107};
 let RN=[];
 function mkRunner(parent,col,smog){
  const g=el("g",{},parent),o={g,puffs:[]};
@@ -402,7 +418,7 @@ function setRunner(o,x,gy,d,done,t,isPolluted){
   A1="3,-36 11,-28 16,-20";
   A2="3,-36 -4,-28 -8,-22";
  }else if(done){
-  // Victory cheer at the finish line for Scenario 1
+  // Victory cheer at the finish line for No Episode
   L1=legPts(.14,.05);L2=legPts(-.14,.05);
   A1=armPts(2.7,2.9);A2=armPts(-2.7,-2.9);
   yOff=-Math.max(L1.fy,L2.fy);
@@ -443,7 +459,7 @@ function racePos(a){
  const f1=Math.min(1,a/m.T);
  if(m.G===0)return[f1,f1];
  if(m.tB<m.T){
-  // Scenario 1 completes 100% of the track; Scenario 2 gets ahead early, then stops/falls at (1 - m.G)
+  // No Episode completes 100% of the track; With Episode gets ahead early, then stops/falls at (1 - m.G)
   const max2=1-m.G;
   const f2=a<=m.tB?(a/m.tB)*max2:max2;
   return[f1,f2];
@@ -459,7 +475,8 @@ function raceBuild(){
  [0,1].forEach(i=>{
   el("rect",{x:x0-6,y:lane[i],width:x1-x0+20,height:lh,rx:8,fill:"var(--gl)",opacity:i?.6:.95,stroke:"var(--line)"},s);
   el("line",{x1:x0,x2:x1,y1:gy[i]+3,y2:gy[i]+3,stroke:"var(--mut)","stroke-width":1.2,"stroke-dasharray":"2 5",opacity:.7},s);
-  el("text",{x:4,y:gy[i]-20,"font-size":14,"font-weight":700,style:"fill:"+col[i]},s).textContent="S"+(i+1);
+  const lb=el("text",{x:2,y:gy[i]-24,"font-size":12.5,"font-weight":700,style:"fill:"+col[i]},s);
+  (i?["With","Episode"]:["No","Episode"]).forEach((w,k)=>{const t=el("tspan",{x:2,dy:k?14:0},lb);t.textContent=w});
  });
  el("line",{x1:x0,x2:x0,y1:top,y2:bot,stroke:"var(--ink)","stroke-width":2,opacity:.45},s);
  for(let r=0;r<13;r++)for(let c=0;c<2;c++)el("rect",{x:x1+c*5,y:top+r*10,width:5,height:10,fill:(r+c)%2?"var(--card)":"var(--ink)"},s);
@@ -468,8 +485,7 @@ function raceBuild(){
   el("line",{x1:gx,x2:x1,y1:by,y2:by,stroke:"var(--b)","stroke-width":2.5},s);
   [gx,x1].forEach(x=>el("line",{x1:x,x2:x,y1:by-5,y2:by+5,stroke:"var(--b)","stroke-width":2.5},s));
   el("line",{x1:gx,x2:gx,y1:top+2,y2:bot,stroke:"var(--b)","stroke-width":1.5,"stroke-dasharray":"4 4",opacity:.85},s);
-  el("text",{x:x1+10,y:14,"text-anchor":"end","font-size":13,"font-weight":700,style:"fill:var(--b)"},s).textContent="Scenario 2 exhausts lifetime health load "+days+" days "+(sooner?"sooner":"later");
-  // el("text",{x:Math.min(Math.max(gx,120),430),y:bot+16,"text-anchor":"middle","font-size":12,style:"fill:var(--b)", "font-weight":600},s).textContent=(sooner?"S2 exhausts health budget here (age "+fmt(m.tB,1)+")":"S1 stops here");
+  el("text",{x:x1+10,y:14,"text-anchor":"end","font-size":13,"font-weight":700,style:"fill:var(--b)"},s).textContent="With Episode exhausts lifetime health load "+days+" days "+(sooner?"sooner":"later");
  }else{
   el("text",{x:x1+10,y:14,"text-anchor":"end","font-size":13,"font-weight":700,style:"fill:var(--mut)"},s).textContent="No episode set: both finish together";
  }
@@ -478,7 +494,7 @@ function raceBuild(){
  RN=[];RN.gap=el("line",{y1:101,y2:101,stroke:"var(--b)","stroke-width":3,"stroke-linecap":"round",opacity:0},s);
  RN.push(mkRunner(s,col[0],false),mkRunner(s,col[1],true));
  $("kb").innerHTML=m.G===0?"With no episode, both runners reach the full lifespan together.":
-  m.K>1.05?`<b>Reading the track:</b> Scenario 2 burns through its lifetime health budget faster and collapses early. The true shortfall is ${fmt(m.g*100,1)}% of the lifespan, magnified <b>×${fmt(m.K,0)}</b> here so the breakdown point is clearly visible.`:"Drawn to true scale.";
+  m.K>1.05?`<b>Reading the track:</b> With Episode burns through its lifetime health budget faster and collapses early. The true shortfall is ${fmt(m.g*100,1)}% of the lifespan, magnified <b>×${fmt(m.K,0)}</b> here so the breakdown point is clearly visible.`:"Drawn to true scale.";
 }
 
 function raceFrame(a){
@@ -520,26 +536,26 @@ function frame(dt){
 
  raceFrame(a);
  const pace=m.aB/m.aA,pd=Math.abs(pace-1)<.1?3:2;
- $("cb1").textContent="Scenario 1";
+ $("cb1").textContent="No Episode";
  const aheadDays=Math.max(0,(Math.min(m.T,a*pace)-Math.min(a,m.tB))*365);
  let tag;
  if(m.tB>m.T+1e-6)tag=fmt((m.tB-m.T)*365,0)+"d later";
  else if(m.lost<=1e-6)tag="level";
  else if(a>=m.tB)tag=fmt(m.lost*365,0)+"d earlier";
  else tag="+"+fmt(aheadDays,0)+"d ahead";
- $("cb2").textContent="Scenario 2 · "+tag;
+ $("cb2").textContent="With Episode · "+tag;
 
  const full=a>=m.tB&&m.tB<m.T;
  $("age").textContent="Age "+Math.floor(a);$("sl").value=a;
 
  $("lv1").textContent="Load used: "+Math.floor(pA*100)+"%";$("lv2").textContent="Load used: "+(pB>=1?100:Math.floor(pB*100))+"%";
  const df=(pB-pA)*100;
- $("lstat").innerHTML=full?`<b>Scenario 2’s lungs are full at age ${fmt(m.tB,1)}.</b> Scenario 1’s are only ${Math.floor(m.tB*m.aA/m.L*100)}% loaded at that age.`:
+ $("lstat").innerHTML=full?`<b>The With Episode lungs are full at age ${fmt(m.tB,1)}.</b> The No Episode lungs are only ${Math.floor(m.tB*m.aA/m.L*100)}% loaded at that age.`:
   m.G===0?"With no episode, both lungs fill at the same pace.":
   a<.05?"Both lungs start empty. Press play to begin.":
-  `Scenario 2 is ${fmt(Math.abs(df),1)} percentage points ${df>=0?"ahead of":"behind"} Scenario 1 at age ${Math.floor(a)}.`;
+  `With Episode is ${fmt(Math.abs(df),1)} percentage points ${df>=0?"ahead of":"behind"} No Episode at age ${Math.floor(a)}.`;
  const b=$("ban");
- if(full&&!shown){shown=true;fire();b.innerHTML="🚨 Scenario 2 meets health load at age "+fmt(m.tB,1)+" <br> when load in Scenario 1 is only "+Math.floor(m.tB*m.aA/m.L*100)+"%.";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+ if(full&&!shown){shown=true;fire();b.innerHTML="🚨 With Episode meets the health load at age "+fmt(m.tB,1)+" <br> when the No Episode load is only "+Math.floor(m.tB*m.aA/m.L*100)+"%.";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
  if(!full&&shown){shown=false;b.textContent=""}
  if(a>=m.T&&playing){playing=false;$("play").textContent="↻ Replay"}
  const k=Math.min(1,dt*6);
@@ -563,47 +579,51 @@ $("play").onclick=()=>{if(playing){playing=false;$("play").textContent="▶ Play
 $("sl").oninput=e=>{age=+e.target.value;playing=false;$("play").textContent="▶ Play"};
 function bar(){
  const s=$("bar");s.innerHTML="";const w=v=>v/m.aB*330,epi=m.ce*m.eh,norm=m.aB-epi;
- [["Scenario 1",m.aA,0,"var(--a)"],["Scenario 2",norm,epi,"var(--b)"]].forEach((r,i)=>{const y=20+i*70;
+ [["No Episode",m.aA,0,"var(--a)"],["With Episode",norm,epi,"var(--b)"]].forEach((r,i)=>{const y=20+i*70;
   el("text",{x:10,y:y+26,"font-size":13,"font-weight":600},s).textContent=r[0];
   const a=el("rect",{x:120,y,height:40,fill:r[3],opacity:.55,rx:3,style:"width:0;transition:width 1.2s"},s);
   let b=null;if(r[2])b=el("rect",{x:120+w(r[1]),y,height:40,fill:r[3],rx:3,style:"width:0;transition:width 1s 1.2s"},s);
   el("text",{x:128+w(r[1]+r[2]),y:y+25,"font-size":12},s).textContent=fmt(r[1]+r[2],0)+" µg·h/m³ per year";
   setTimeout(()=>{a.style.width=w(r[1])+"px";if(b)b.style.width=Math.max(3,w(r[2]))+"px"},50);
  });
-  $("bnote").innerHTML=`<b>Key takeaway:</b> In Scenario 2, the episode (<b>${fmt(m.eh,1)} h</b>, the solid block) contributes <b>${fmt(epi/m.aB*100,1)}%</b> of the year’s dose while taking up only <b>${fmt(m.eh/87.6,2)}%</b> of the hours.`;}
+  $("bnote").innerHTML=`<b>Key takeaway:</b> In the With Episode case, the episode (<b>${fmt(m.eh,1)} h</b>, the solid block) contributes <b>${fmt(epi/m.aB*100,1)}%</b> of the year’s dose while taking up only <b>${fmt(m.eh/87.6,2)}%</b> of the hours.`;}
 let b2t=0;
 function bar2(){
  const s=$("bar2");s.innerHTML="";const x0=40,W=620,epi=m.ce*m.eh,fh=m.eh/8760,fd=epi/m.aB,tok=++b2t;
  if(!(fh>0)||!(fd>0)){el("text",{x:350,y:110,"text-anchor":"middle","font-size":14,style:"fill:var(--mut)"},s).textContent="No episode set: add episode hours and days to see its share of the dose.";return}
  const wh=Math.max(3,W*fh),wd=Math.max(3,W*fd),N=fd/fh;
  const T=(x,y,t,o)=>{const e=el("text",Object.assign({x,y,"font-size":13},o||{}),s);e.textContent=t;return e};
- T(660,20,"Year: "+fmt(8760,0)+" h",{"text-anchor":"end","font-weight":600,style:"fill:var(--mut)"});
- T(660,168,"Year: "+fmt(m.aB,0)+" µg·h/m³",{"text-anchor":"end","font-weight":600,style:"fill:var(--mut)"});
- T(x0,168,"Episode: "+fmt(epi,0)+" µg·h/m³ = "+fmt(fd*100,2)+"% of the dose",{style:"fill:var(--b)","font-weight":600});
- T(x0,20,"Episode: "+fmt(m.eh,1)+" h = "+fmt(fh*100,2)+"% of the hours",{style:"fill:var(--b)","font-weight":600});
- el("rect",{x:x0,y:28,width:W,height:34,rx:4,fill:"var(--gl)"},s);
- el("rect",{x:x0,y:176,width:W,height:34,rx:4,fill:"var(--b)",opacity:.3},s);
- const fn=el("polygon",{points:`${x0},62 ${x0+wh},62 ${x0+wd},150 ${x0},150`,fill:"var(--b)",opacity:0,stroke:"var(--b)","stroke-dasharray":"4 3",style:"transition:opacity .8s 1s"},s);
+ /* first bar: dose */
+ T(660,20,"Year: "+fmt(m.aB,0)+" µg·h/m³",{"text-anchor":"end","font-weight":600,style:"fill:var(--mut)"});
+ T(x0,20,"Episode: "+fmt(epi,0)+" µg·h/m³ = "+fmt(fd*100,2)+"% of the dose",{style:"fill:var(--b)","font-weight":600});
+ /* second bar: hours */
+ T(660,168,"Year: "+fmt(8760,0)+" h",{"text-anchor":"end","font-weight":600,style:"fill:var(--mut)"});
+ T(x0,168,"Episode: "+fmt(m.eh,1)+" h = "+fmt(fh*100,2)+"% of the hours",{style:"fill:var(--b)","font-weight":600});
+ el("rect",{x:x0,y:28,width:W,height:34,rx:4,fill:"var(--b)",opacity:.3},s);
+ el("rect",{x:x0,y:176,width:W,height:34,rx:4,fill:"var(--gl)"},s);
+ const fn=el("polygon",{points:`${x0},62 ${x0+wd},62 ${x0+wh},150 ${x0},150`,fill:"var(--b)",opacity:0,stroke:"var(--b)","stroke-dasharray":"4 3",style:"transition:opacity .8s 1s"},s);
  const r1=el("rect",{x:x0,y:28,height:34,rx:2,fill:"var(--b)",style:"width:0;transition:width .8s"},s);
  const r2=el("rect",{x:x0,y:176,height:34,rx:2,fill:"var(--b)",style:"width:0;transition:width 1s .4s"},s);
- T(x0,232,"Episode = "+fmt(fd*100,1)+"% of the year’s dose",{style:"fill:var(--b)","font-weight":600});
+ T(x0,232,"The same episode: "+fmt(fd*100,1)+"% of the year’s dose in "+fmt(fh*100,2)+"% of its hours",{style:"fill:var(--b)","font-weight":600});
+ const px=Math.min(Math.max(x0+(wd+wh)/2+14,170),700-270-8);
  const pill=el("g",{style:"transform-box:fill-box;transform-origin:center;animation:pop .6s 1.5s both"},s);
- el("rect",{x:Math.max(x0+wd+14,170),y:98,width:270,height:34,rx:17,fill:"var(--b)"},pill);
- const pt=el("text",{x:Math.max(x0+wd+14,170)+135,y:120,"text-anchor":"middle","font-size":15,"font-weight":600,style:"fill:#fff"},pill);pt.textContent="×0 more dose than its share of time";
- setTimeout(()=>{r1.style.width=wh+"px";r2.style.width=wd+"px";fn.setAttribute("opacity",.2)},50);
+ el("rect",{x:px,y:98,width:270,height:34,rx:17,fill:"var(--b)"},pill);
+ const pt=el("text",{x:px+135,y:120,"text-anchor":"middle","font-size":15,"font-weight":600,style:"fill:#fff"},pill);pt.textContent="×0 more dose than its share of time";
+ setTimeout(()=>{r1.style.width=wd+"px";r2.style.width=wh+"px";fn.setAttribute("opacity",.2)},50);
  setTimeout(()=>{const t0=performance.now();(function tw(t){if(tok!==b2t)return;const k=Math.min(1,(t-t0)/900);pt.textContent="×"+fmt(N*k,N<10?1:0)+" more dose than its share of time";if(k<1)requestAnimationFrame(tw)})(t0)},1500);
 }
 function render(restart){
  calc();
  $("en2").textContent=$("en").textContent=epName();
- $("why").textContent=`Per year, Scenario 1 gives ${fmt(m.aA,0)} µg·h/m³ and Scenario 2 gives ${fmt(m.aB,0)}. So L = ${fmt(m.L,0)} µg·h/m³ is reached in ${fmt(m.tB,2)} years instead of ${fmt(m.T,0)}.`;
- $("sl").max=m.T;
+ $("why").textContent=`Per year, No Episode gives ${fmt(m.aA,0)} µg·h/m³ and With Episode gives ${fmt(m.aB,0)}. So L = ${fmt(m.L,0)} µg·h/m³ is reached in ${fmt(m.tB,2)} years instead of ${fmt(m.T,0)}.`;
+ $("sl").max=m.T;placeMk();
  if(restart){age=0;lastYr=0;burst=0;shown=false;playing=true;$("play").textContent="❚❚ Pause";$("ban").textContent=""}
  const g=(m.T-m.tB)/m.T;gam=g>1e-6?Math.min(1,Math.log(.4)/Math.log(g)):1;
  lung($("s1"),1,"var(--a)");lung($("s2"),2,"var(--b)");
  raceBuild();
  bar();bar2();fillTiles();
 }
+function placeMk(){const k=$("mk"),ok=m.tB>0&&m.tB<m.T-1e-6;k.style.display=ok?"block":"none";if(!ok)return;const q=m.tB/m.T;k.style.left=`calc(8px + (100% - 16px) * ${q})`;k.classList.toggle("lft",q<=.5);$("mkl").textContent="With Episode: lungs full at "+fmt(m.tB,1)}
 function lockEp(){const c=$("pre").value==="x";["ce","h","d"].forEach(i=>{$(i).readOnly=!c;$(i).classList.toggle("ro",!c)})}
 $("pre").onchange=e=>{const p=P[e.target.value];if(p){$("ce").value=p.ce;$("h").value=p.h;$("d").value=p.d}lockEp();dirty()};
 function dirty(){const b=$("rerun");b.textContent="↻ Re-run with new numbers";b.classList.add("hot")}
